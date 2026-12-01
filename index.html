@@ -6,11 +6,9 @@
   <meta name="theme-color" content="#20292f">
   <title>Katsu TCG - Gerador de Mensagem para Leilão | Cartas</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/slim-select@3.6.1/dist/slimselect.css">
   <link rel="stylesheet" href="style.css">
   <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
   <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/pt.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/slim-select@3.6.1/dist/slimselect.min.js" defer></script>
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -50,8 +48,8 @@
             </div>
             <div class="field">
               <label for="idioma">Idioma</label>
-              <select id="idioma" multiple required>
-                <option value="PT" selected>PT</option>
+              <select id="idioma" required>
+                <option value="PT">PT</option>
                 <option value="ENG">ENG</option>
                 <option value="JPN">JP</option>
                 <option value="CHN">CHN</option>
@@ -61,7 +59,8 @@
             </div>
             <div class="field compact">
               <label for="condicao">Condição</label>
-              <select id="condicao" multiple required>
+              <select id="condicao" required>
+                <option value="-">-</option>
                 <option value="M (Lacrado)">M (Lacrado)</option>
                 <option value="NM" selected>NM</option>
                 <option value="SP+">SP+</option>
