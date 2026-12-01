@@ -2,7 +2,7 @@
   'use strict';
 
   const STORAGE_KEY = 'gerador-texto-katsutcg';
-  const REQUIRED_FIELD_IDS = ['carta', 'idioma', 'condicao', 'referencia', 'pagamento'];
+  const REQUIRED_FIELD_IDS = ['carta', 'referencia', 'pagamento'];
   const VALUE_FIELD_IDS = ['valor1', 'valor2', 'valor3', 'valor4', 'valor5'];
   const FIELD_IDS = [...REQUIRED_FIELD_IDS, ...VALUE_FIELD_IDS];
   const $ = id => document.getElementById(id);
@@ -10,12 +10,33 @@
 
   const status = message => { document.getElementById('status').textContent = message; };
 
-  // Remove data saved by the previous persistent-storage version.
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // Storage may be blocked by the browser's privacy settings.
-  }
+  const multiFields = [
+    { id: 'idioma', label: 'Idioma' },
+    { id: 'condicao', label: 'Condição' }
+  ].map(({ id, label }) => {
+    const select = $(id);
+    const defaults = Array.from(select.selectedOptions, option => option.value);
+    const widget = typeof SlimSelect === 'function' ? new SlimSelect({
+      select,
+      settings: {
+        ariaLabel: label,
+        showSearch: false,
+        closeOnSelect: false,
+        keepOrder: true,
+        placeholderText: 'Selecione',
+        removeText: 'Remover'
+      },
+      events: { afterChange: updatePreview }
+    }) : null;
+
+    // A seleção visível precisa receber o foco quando o campo estiver vazio.
+    const control = widget ? select.parentElement.querySelector('.ss-main') : select;
+    if (widget) {
+      select.required = false;
+      control.setAttribute('aria-required', 'true');
+    }
+    return { id, label, select, defaults, widget, control };
+  });
 
   function loadData() {
     try {
@@ -49,12 +70,15 @@
     ? `${date.slice(8, 10)}/${date.slice(5, 7)}`
     : '';
 
+  const selectionValues = value => Array.isArray(value) ? value : value ? [value] : [];
+  const formatSelection = value => selectionValues(value).join(' - ');
+
   function cardMessage(card) {
     const values = VALUE_FIELD_IDS.map(id => (card[id] || '').trim()).filter(Boolean);
     const extraText = values.length ? `\n\n${values.join('\n')}` : '';
     return `🎴 Carta: ${card.carta || ''}
-🗣️ Idioma: ${card.idioma || 'PT-BR'}
-🧑🏻‍⚕️ Condição: ${card.condicao || ''}
+🗣️ Idioma: ${formatSelection(card.idioma)}
+🧑🏻‍⚕️ Condição: ${formatSelection(card.condicao)}
 💸 Referência: ${card.referencia || ''}
 
 🗓️ Pagamento até: ${formatDate(card.pagamento)}
@@ -63,6 +87,9 @@ Pix ou Crédito até 12x (mais juros da máquina)${extraText}`;
 
   function getValues() {
     const card = Object.fromEntries(FIELD_IDS.map(id => [id, $(id).value.trim()]));
+    for (const { id, select, widget } of multiFields) {
+      card[id] = widget?.getSelected() ?? Array.from(select.selectedOptions, option => option.value);
+    }
     card.referenciaFonte = card.referencia;
     card.referenciaComplemento = $('referenciaComplemento').value.trim();
     card.referencia = [card.referenciaFonte, card.referenciaComplemento].filter(Boolean).join(' - ');
@@ -94,10 +121,21 @@ Pix ou Crédito até 12x (mais juros da máquina)${extraText}`;
     $('preview').textContent = cardMessage(getValues());
   }
 
+  function setMultiValues(entry) {
+    for (const { id, select, defaults, widget } of multiFields) {
+      const values = entry ? selectionValues(entry[id]) : defaults;
+      if (widget) {
+        widget.setSelected(values, false);
+      } else {
+        for (const option of select.options) option.selected = values.includes(option.value);
+      }
+    }
+  }
+
   function resetForm() {
     editingId = null;
     form.reset();
-    $('idioma').value = 'PT';
+    setMultiValues();
     picker.setDate(defaultDate, false);
     $('formTitle').textContent = 'Nova carta';
     $('submitBtn').textContent = 'Adicionar carta';
@@ -113,6 +151,7 @@ Pix ou Crédito até 12x (mais juros da máquina)${extraText}`;
     FIELD_IDS.filter(field => field !== 'pagamento' && field !== 'referencia').forEach(field => {
       $(field).value = entry[field] || '';
     });
+    setMultiValues(entry);
     const sources = Array.from($('referencia').options, option => option.value);
     const legacySource = sources.find(source => entry.referencia === source || (entry.referencia || '').startsWith(`${source} - `));
     $('referencia').value = entry.referenciaFonte || legacySource || 'Liga';
@@ -208,6 +247,13 @@ Pix ou Crédito até 12x (mais juros da máquina)${extraText}`;
     event.preventDefault();
     const card = getValues();
 
+    const emptySelection = multiFields.find(({ id }) => !card[id].length);
+    if (emptySelection) {
+      status(`Selecione pelo menos uma opção em ${emptySelection.label}.`);
+      emptySelection.control.focus();
+      emptySelection.widget?.open();
+      return;
+    }
     if (!card.pagamento) {
       status('Selecione uma data de pagamento.');
       picker.open();

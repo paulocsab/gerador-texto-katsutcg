@@ -48,6 +48,32 @@ input, select { width: 100%; min-height: 44px; border: 1px solid #bdc7ce; border
 input::placeholder { color: #6b757e; opacity: 0.6; }
 input:hover, select:hover { border-color: #7f8d97; }
 input:focus, select:focus { border-color: var(--color-accent); outline: 2px solid var(--color-accent); outline-offset: 2px; }
+.ss-main, .ss-content {
+  --ss-primary-color: var(--color-accent);
+  --ss-bg-color: var(--color-surface);
+  --ss-font-color: var(--color-ink);
+  --ss-placeholder-color: var(--color-muted);
+  --ss-border-color: #bdc7ce;
+  --ss-border-radius: var(--radius-control);
+  --ss-main-height: 44px;
+  --ss-spacing-m: 5px;
+}
+.ss-main { padding: 6px 10px; }
+.ss-main:hover { border-color: #7f8d97; }
+.ss-main:focus, .ss-main:focus-within {
+  border-color: var(--color-accent);
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.ss-main .ss-values { align-items: center; }
+.ss-main .ss-values .ss-placeholder { padding-inline: 2px; }
+.ss-main .ss-values .ss-value { background: var(--color-preview); border: 1px solid var(--color-line); }
+.ss-main .ss-values .ss-value .ss-value-text { color: var(--color-ink); font-size: 13px; }
+.ss-main .ss-values .ss-value .ss-value-delete { height: 14px; border-color: var(--color-line); }
+.ss-main .ss-values .ss-value .ss-value-delete:hover { background: var(--color-line); }
+.ss-main .ss-values .ss-value .ss-value-delete svg path { stroke: var(--color-muted); }
+.ss-main .ss-arrow { flex-shrink: 0; }
 .workspace { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 0 0 6px 6px; overflow: clip; }
 .editor { padding: 26px 28px 28px; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
@@ -122,6 +148,7 @@ button.quiet:disabled { background: transparent; border-color: transparent; }
   .auction-context, .editor, .preview-area { padding: 20px; }
   .grid { gap: 17px 14px; }
   input, select { font-size: 16px; padding-inline: 10px; }
+  .ss-main, .ss-content { font-size: 16px; }
   .form-actions { align-items: stretch; }
   .form-actions button { flex: 1; }
   .preview { padding: 18px 15px; font-size: 13px; }
